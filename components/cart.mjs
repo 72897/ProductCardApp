@@ -46,6 +46,13 @@ export function deliveryDay(from = new Date()) {
 export function addOrder(orders, cart, now = new Date()) {
   if (cart.length === 0) return orders;
   const { items, total } = cartTotals(cart);
-  const order = { id: `${now.getTime()}`, date: now.toISOString(), items, total, names: cart.map((item) => `${item.quantity} x ${item.productName}`) };
+  const order = { id: `${now.getTime()}`, date: now.toISOString(), items, total, names: cart.map((item) => `${item.quantity} x ${item.productName}`), lines: cart.map(({ productName, quantity }) => ({ productName, quantity })) };
   return [order, ...orders].slice(0, 50);
 }
+
+// Uses the prices of today. Products that are not sold any more are left out.
+export const orderAgain = (cart, order, products) =>
+  (order.lines ?? []).reduce((next, { productName, quantity }) => {
+    const product = products.find((item) => item.productName === productName);
+    return product ? addItem(next, { ...product, quantity }) : next;
+  }, cart);

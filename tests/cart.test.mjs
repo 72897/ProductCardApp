@@ -33,3 +33,9 @@ test('orders are kept with the newest first, and an empty cart is no order', () 
   assert.equal(orders[0].total, 200);
   assert.equal(rules.addOrder(orders, [], now), orders);
 });
+
+test('an order can be repeated with the prices of today', () => {
+  const [order] = rules.addOrder([], [item('Cap', 5, 2), item('Gone', 1)]);
+  assert.deepEqual(rules.orderAgain([item('Cap', 9, 1)], order, [item('Cap', 9)]), [item('Cap', 9, 3)]);
+  assert.deepEqual(rules.orderAgain([], { id: 'saved by an old version' }, []), []);
+});
