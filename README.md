@@ -17,6 +17,7 @@ This is a mobile practice project. It works on things that annoy people in shop 
 - **Product Catalog**: Display products with images, names, prices, and sale badges.
 - **Search and sorting**: Find products by name, category, sale or price.
 - **Cart**: Quantities and total, kept after the app is closed.
+- **Delivery**: Costs are part of the total, and the cart says how much is missing for free delivery.
 - **Favorites**: Save products and show only those.
 - **Responsive UI**: Adapts to light and dark themes based on system preferences.
 - **Animations**: Smooth animations for product cards and interactions.

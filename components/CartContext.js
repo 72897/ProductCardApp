@@ -1,6 +1,7 @@
 
 import React, { createContext, useContext } from 'react';
 import { useStoredState } from './useStoredState';
+import { cartTotals } from './cart.mjs';
 
 const CartContext = createContext();
 
@@ -47,11 +48,11 @@ export const CartProvider = ({ children }) => {
 
   const clearCart = () => setCart([]);
 
-  const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-  const totalItems = cart.reduce((sum, item) => sum + item.quantity, 0);
+  const totals = cartTotals(cart);
+  const totalItems = totals.items;
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQuantity, total, totalItems, clearCart }}>
+    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQuantity, totals, totalItems, clearCart }}>
       {children}
     </CartContext.Provider>
   );

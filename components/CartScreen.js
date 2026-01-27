@@ -6,7 +6,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ThemeContext } from './ThemeContext';
 
 export default function CartScreen() {
-  const { cart, removeFromCart, updateQuantity, total, clearCart } = useCart();
+  const { cart, removeFromCart, updateQuantity, totals, clearCart } = useCart();
   const theme = useContext(ThemeContext);
 
   const renderCartItem = ({ item }) => (
@@ -42,7 +42,14 @@ export default function CartScreen() {
       />
       {cart.length > 0 && (
         <View style={[styles.totalRow, { backgroundColor: theme.dark ? '#07102a' : '#fff' }]}>
-          <Text style={[styles.totalText, { color: theme.dark ? '#fff' : '#333' }]}>Total: ₹{total.toFixed(2)}</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={[styles.totalText, { color: theme.dark ? '#fff' : '#333' }]}>Total: ₹{totals.total.toFixed(2)}</Text>
+            <Text style={{ color: theme.dark ? '#9CA3AF' : '#666' }}>
+              {totals.missing > 0
+                ? `With ₹${totals.delivery} delivery. ₹${totals.missing.toFixed(2)} more and it is free.`
+                : 'Free delivery'}
+            </Text>
+          </View>
           <TouchableOpacity style={styles.checkoutButton} onPress={() => { clearCart(); alert('Demo checkout successful'); }}>
             <Text style={styles.checkoutText}>Checkout</Text>
           </TouchableOpacity>

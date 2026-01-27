@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as rules from '../components/cart.mjs';
+
+const item = (productName, price, quantity = 1) => ({ productName, price, quantity });
+
+test('delivery is free from a fixed amount', () => {
+  assert.deepEqual(rules.cartTotals([item('Cap', 0.1, 3)]), { items: 3, goods: 0.3, delivery: 49, missing: 199.7, total: 49.3 });
+  assert.deepEqual(rules.cartTotals([item('Watch', 100, 2)]), { items: 2, goods: 200, delivery: 0, missing: 0, total: 200 });
+  assert.equal(rules.cartTotals([]).total, 0);
+});
