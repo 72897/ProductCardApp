@@ -1,7 +1,7 @@
 
 import React, { createContext, useContext } from 'react';
 import { useStoredState } from './useStoredState';
-import { cartTotals } from './cart.mjs';
+import { addItem, cartTotals, changeQuantity } from './cart.mjs';
 
 const CartContext = createContext();
 
@@ -16,35 +16,13 @@ export const useCart = () => {
 export const CartProvider = ({ children }) => {
   const [cart, setCart] = useStoredState('cart', []);
 
-  const addToCart = (item) => {
-    setCart(prev => {
-      const existing = prev.find(p => p.productName === item.productName);
-      if (existing) {
-        return prev.map(p =>
-          p.productName === item.productName
-            ? { ...p, quantity: p.quantity + item.quantity }
-            : p
-        );
-      }
-      return [...prev, { ...item, quantity: item.quantity }];
-    });
-  };
+  const addToCart = (item) => setCart(prev => addItem(prev, item));
 
   const removeFromCart = (productName) => {
     setCart(prev => prev.filter(p => p.productName !== productName));
   };
 
-  const updateQuantity = (productName, change) => {
-    setCart(prev =>
-      prev
-        .map(p =>
-          p.productName === productName
-            ? { ...p, quantity: Math.max(0, p.quantity + change) }
-            : p
-        )
-        .filter(p => p.quantity > 0)
-    );
-  };
+  const updateQuantity = (productName, change) => setCart(prev => changeQuantity(prev, productName, change));
 
   const clearCart = () => setCart([]);
 

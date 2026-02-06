@@ -9,3 +9,11 @@ test('delivery is free from a fixed amount', () => {
   assert.deepEqual(rules.cartTotals([item('Watch', 100, 2)]), { items: 2, goods: 200, delivery: 0, missing: 0, total: 200 });
   assert.equal(rules.cartTotals([]).total, 0);
 });
+
+test('a product stops at ten pieces and leaves the cart at zero', () => {
+  let cart = rules.addItem([], item('Cap', 9, 8));
+  cart = rules.addItem(cart, item('Cap', 9, 8));
+  assert.deepEqual(cart, [item('Cap', 9, 10)]);
+  assert.deepEqual(rules.changeQuantity(cart, 'Cap', -10), []);
+  assert.deepEqual(rules.changeQuantity(cart, 'Hat', 1), cart);
+});

@@ -16,3 +16,19 @@ export function cartTotals(cart) {
     total: (goods + delivery) / 100,
   };
 }
+
+export const MAX_PIECES = 10;
+
+const limit = (quantity) => Math.min(MAX_PIECES, Math.max(0, quantity));
+
+export function addItem(cart, item) {
+  const known = cart.some((other) => other.productName === item.productName);
+  if (!known) return [...cart, { ...item, quantity: limit(item.quantity) }];
+  return changeQuantity(cart, item.productName, item.quantity);
+}
+
+// A product with nothing left leaves the cart
+export const changeQuantity = (cart, productName, change) =>
+  cart
+    .map((item) => (item.productName === productName ? { ...item, quantity: limit(item.quantity + change) } : item))
+    .filter((item) => item.quantity > 0);
