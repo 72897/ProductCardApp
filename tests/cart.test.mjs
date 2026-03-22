@@ -43,3 +43,8 @@ test('an order can be repeated with the prices of today', () => {
 test('one order can be deleted', () => {
   assert.deepEqual(rules.removeOrder([{ id: 'a' }, { id: 'b' }], 'a'), [{ id: 'b' }]);
 });
+
+test('orders are added up in cents', () => {
+  assert.deepEqual(rules.orderStats([{ total: 0.1 }, { total: 0.2 }, { total: 1 }]), { count: 3, total: 1.3, average: 0.43 });
+  assert.deepEqual(rules.orderStats([]), { count: 0, total: 0, average: 0 });
+});

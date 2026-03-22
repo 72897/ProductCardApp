@@ -58,3 +58,8 @@ export const orderAgain = (cart, order, products) =>
   }, cart);
 
 export const removeOrder = (orders, id) => orders.filter((order) => order.id !== id);
+
+export function orderStats(orders) {
+  const total = orders.reduce((sum, order) => sum + cents(order.total), 0);
+  return { count: orders.length, total: total / 100, average: orders.length ? Math.round(total / orders.length) / 100 : 0 };
+}
