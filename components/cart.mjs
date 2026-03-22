@@ -56,3 +56,5 @@ export const orderAgain = (cart, order, products) =>
     const product = products.find((item) => item.productName === productName);
     return product ? addItem(next, { ...product, quantity }) : next;
   }, cart);
+
+export const removeOrder = (orders, id) => orders.filter((order) => order.id !== id);

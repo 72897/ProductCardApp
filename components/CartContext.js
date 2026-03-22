@@ -1,7 +1,8 @@
 
 import React, { createContext, useContext } from 'react';
 import { useStoredState } from './useStoredState';
-import { addItem, addOrder, cartTotals, changeQuantity } from './cart.mjs';
+import { addItem, addOrder, cartTotals, changeQuantity, orderAgain, removeOrder } from './cart.mjs';
+import { PRODUCTS } from './products.mjs';
 
 const CartContext = createContext();
 
@@ -34,7 +35,7 @@ export const CartProvider = ({ children }) => {
   const totalItems = totals.items;
 
   return (
-    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQuantity, totals, totalItems, orders, placeOrder }}>
+    <CartContext.Provider value={{ cart, addToCart, removeFromCart, updateQuantity, totals, totalItems, orders, placeOrder, deleteOrder: (id) => setOrders(prev => removeOrder(prev, id)), repeatOrder: (order) => setCart(prev => orderAgain(prev, order, PRODUCTS)) }}>
       {children}
     </CartContext.Provider>
   );

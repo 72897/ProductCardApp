@@ -39,3 +39,7 @@ test('an order can be repeated with the prices of today', () => {
   assert.deepEqual(rules.orderAgain([item('Cap', 9, 1)], order, [item('Cap', 9)]), [item('Cap', 9, 3)]);
   assert.deepEqual(rules.orderAgain([], { id: 'saved by an old version' }, []), []);
 });
+
+test('one order can be deleted', () => {
+  assert.deepEqual(rules.removeOrder([{ id: 'a' }, { id: 'b' }], 'a'), [{ id: 'b' }]);
+});
