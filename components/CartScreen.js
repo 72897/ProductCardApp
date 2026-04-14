@@ -16,16 +16,16 @@ export default function CartScreen() {
         <Text style={[styles.cartItemName, { color: theme.dark ? '#E5E7EB' : '#111' }]}>{item.productName}</Text>
         <Text style={styles.cartItemPrice}>₹{(item.price * item.quantity).toFixed(2)}</Text>
         <View style={styles.quantityControls}>
-          <TouchableOpacity onPress={() => updateQuantity(item.productName, -1)}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={`One ${item.productName} less`} onPress={() => updateQuantity(item.productName, -1)}>
             <Text style={[styles.qtyButton, { color: theme.dark ? '#7DD3FC' : '#007AFF' }]}>-</Text>
           </TouchableOpacity>
           <Text style={[styles.qtyText, { color: theme.dark ? '#E5E7EB' : '#111' }]}>{item.quantity}</Text>
-          <TouchableOpacity onPress={() => updateQuantity(item.productName, 1)}>
+          <TouchableOpacity accessibilityRole="button" accessibilityLabel={`One ${item.productName} more`} onPress={() => updateQuantity(item.productName, 1)}>
             <Text style={[styles.qtyButton, { color: theme.dark ? '#7DD3FC' : '#007AFF' }]}>+</Text>
           </TouchableOpacity>
         </View>
       </View>
-      <TouchableOpacity onPress={() => removeFromCart(item.productName)} style={styles.deleteButton}>
+      <TouchableOpacity accessibilityRole="button" accessibilityLabel={`Remove ${item.productName}`} onPress={() => removeFromCart(item.productName)} style={styles.deleteButton}>
         <Ionicons name="trash" size={20} color="#FF3B30" />
       </TouchableOpacity>
     </View>
