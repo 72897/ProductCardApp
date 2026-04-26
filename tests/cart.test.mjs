@@ -17,3 +17,10 @@ test('a product stops at ten pieces and leaves the cart at zero', () => {
   assert.deepEqual(rules.changeQuantity(cart, 'Cap', -10), []);
   assert.deepEqual(rules.changeQuantity(cart, 'Hat', 1), cart);
 });
+
+test('delivery takes two days and skips Sundays', () => {
+  const day = (date) => rules.deliveryDay(new Date(2026, 0, date)).getDate();
+  assert.equal(day(5), 7); // Monday to Wednesday
+  assert.equal(day(9), 12); // Friday to Monday
+  assert.equal(day(10), 13); // Saturday to Tuesday
+});

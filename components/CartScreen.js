@@ -2,6 +2,7 @@
 import React, { useContext } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useCart } from './CartContext';
+import { deliveryDay } from './cart.mjs';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemeContext } from './ThemeContext';
 
@@ -49,6 +50,7 @@ export default function CartScreen() {
                 ? `With ₹${totals.delivery} delivery. ₹${totals.missing.toFixed(2)} more and it is free.`
                 : 'Free delivery'}
             </Text>
+            <Text style={{ color: theme.dark ? '#9CA3AF' : '#666' }}>Arrives {deliveryDay().toDateString()}</Text>
           </View>
           <TouchableOpacity style={styles.checkoutButton} onPress={() => { clearCart(); alert('Demo checkout successful'); }}>
             <Text style={styles.checkoutText}>Checkout</Text>

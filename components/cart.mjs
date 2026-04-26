@@ -32,3 +32,13 @@ export const changeQuantity = (cart, productName, change) =>
   cart
     .map((item) => (item.productName === productName ? { ...item, quantity: limit(item.quantity + change) } : item))
     .filter((item) => item.quantity > 0);
+
+// Two working days. Nothing is delivered on a Sunday.
+export function deliveryDay(from = new Date()) {
+  const day = new Date(from);
+  for (let left = 2; left > 0; ) {
+    day.setDate(day.getDate() + 1);
+    if (day.getDay() !== 0) left--;
+  }
+  return day;
+}
