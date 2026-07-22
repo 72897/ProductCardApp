@@ -48,3 +48,12 @@ test('orders are added up in cents', () => {
   assert.deepEqual(rules.orderStats([{ total: 0.1 }, { total: 0.2 }, { total: 1 }]), { count: 3, total: 1.3, average: 0.43 });
   assert.deepEqual(rules.orderStats([]), { count: 0, total: 0, average: 0 });
 });
+
+test('the cheapest product that reaches free delivery is suggested', () => {
+  const products = [item('Watch', 99), item('Bag', 45), item('Cap', 9)];
+  assert.equal(rules.fillUp([item('Shoes', 160)], products).productName, 'Bag');
+  assert.equal(rules.fillUp([item('Bag', 45, 4)], products).productName, 'Watch');
+  assert.equal(rules.fillUp([item('Shoes', 50)], products), null);
+  assert.equal(rules.fillUp([item('Shoes', 200)], products), null);
+  assert.equal(rules.fillUp([], products), null);
+});

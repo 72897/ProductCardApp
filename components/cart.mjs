@@ -63,3 +63,10 @@ export function orderStats(orders) {
   const total = orders.reduce((sum, order) => sum + cents(order.total), 0);
   return { count: orders.length, total: total / 100, average: orders.length ? Math.round(total / orders.length) / 100 : 0 };
 }
+
+export function fillUp(cart, products) {
+  const { missing } = cartTotals(cart);
+  if (!missing) return null;
+  const fitting = products.filter((product) => product.price >= missing && !cart.some((item) => item.productName === product.productName));
+  return fitting.sort((a, b) => a.price - b.price)[0] ?? null;
+}

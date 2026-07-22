@@ -2,13 +2,15 @@
 import React, { useContext } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useCart } from './CartContext';
-import { deliveryDay } from './cart.mjs';
+import { deliveryDay, fillUp } from './cart.mjs';
+import { PRODUCTS } from './products.mjs';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemeContext } from './ThemeContext';
 
 export default function CartScreen({ navigation }) {
-  const { cart, removeFromCart, updateQuantity, totals, placeOrder } = useCart();
+  const { cart, addToCart, removeFromCart, updateQuantity, totals, placeOrder } = useCart();
   const theme = useContext(ThemeContext);
+  const suggestion = fillUp(cart, PRODUCTS);
 
   const renderCartItem = ({ item }) => (
     <View style={[styles.cartItem, { backgroundColor: theme.dark ? '#071126' : '#fff' }]}>
@@ -40,9 +42,18 @@ export default function CartScreen({ navigation }) {
         renderItem={renderCartItem}
         ListEmptyComponent={<Text style={[styles.emptyCart, { color: theme.dark ? '#9CA3AF' : '#666' }]}>Your cart is empty</Text>}
         ListFooterComponent={
+          <View>
+          {suggestion && (
+            <TouchableOpacity accessibilityRole="button" onPress={() => addToCart({ ...suggestion, quantity: 1 })}>
+              <Text style={{ textAlign: 'center', color: theme.dark ? '#7DD3FC' : '#007AFF' }}>
+                Add {suggestion.productName} for ₹{suggestion.price.toFixed(2)} and delivery is free
+              </Text>
+            </TouchableOpacity>
+          )}
           <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Orders')}>
             <Text style={[styles.emptyCart, { color: theme.dark ? '#7DD3FC' : '#007AFF' }]}>My orders</Text>
           </TouchableOpacity>
+          </View>
         }
         contentContainerStyle={styles.list}
       />
