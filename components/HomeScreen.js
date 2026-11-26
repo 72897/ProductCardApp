@@ -1,280 +1,199 @@
-
-import React, { useRef, useState, useEffect, useContext, useMemo } from 'react';
-import { SafeAreaView } from 'react-native-safe-area-context';
-import { ThemeContext } from '../App';
+import React, { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import {
-  
-  View,
   FlatList,
-  StyleSheet,
-  TextInput,
-  Text,
-  TouchableOpacity,
-  Dimensions,
-  Animated,
-  ScrollView,
   Image,
   RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
+  useWindowDimensions,
 } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useNavigation } from '@react-navigation/native';
+import { Ionicons } from '@expo/vector-icons';
+import { ThemeContext } from './ThemeContext';
 import ProductCard from './ProductCard';
 import { useCart } from './CartContext';
-import { Ionicons } from '@expo/vector-icons';
+import { useStoredState } from './useStoredState';
+import { BANNERS, CATEGORIES, PRODUCTS, SORTS, visibleProducts } from './products.mjs';
 
-import { useNavigation } from '@react-navigation/native';
+const colors = (dark) =>
+  dark
+    ? { page: '#07102a', panel: '#0b1220', text: '#E5E7EB', muted: '#9CA3AF', line: '#1e293b' }
+    : { page: '#F5F5F5', panel: '#FFFFFF', text: '#111111', muted: '#6B7280', line: '#E5E7EB' };
 
-const { width: SCREEN_WIDTH } = Dimensions.get('window');
+function Banner({ width }) {
+  const [index, setIndex] = useState(0);
+  const ref = useRef(null);
 
-const TOP_BANNERS = [
-  { id: 'b1', uri: 'https://picsum.photos/seed/running-shoes/400/300' },
-  { id: 'b2', uri: 'https://picsum.photos/seed/wireless-headphones/400/300' },
-  { id: 'b3', uri: 'https://picsum.photos/seed/smart-watch/400/300' },
-];
-
-const initialProducts = [
-  { productName: 'Wireless Headphones', price: 19.99, imageUrl: 'https://picsum.photos/seed/wireless-headphones/400/300', isOnSale: true },
-  { productName: 'Smart Watch', price: 99.99, imageUrl: 'https://picsum.photos/seed/smart-watch/400/300', isOnSale: false },
-  { productName: 'Blue T-Shirt', price: 24.99, imageUrl: 'https://picsum.photos/seed/blue-t-shirt/400/300', isOnSale: true },
-  { productName: 'Running Shoes', price: 79.99, imageUrl: 'https://picsum.photos/seed/running-shoes/400/300', isOnSale: false },
-  { productName: 'Sunglasses', price: 12.99, imageUrl: 'https://picsum.photos/seed/sunglasses/400/300', isOnSale: false },
-  { productName: 'Backpack', price: 45.99, imageUrl: 'https://picsum.photos/seed/backpack/400/300', isOnSale: true },
-  { productName: 'Bluetooth Speaker', price: 29.99, imageUrl: 'https://picsum.photos/seed/bluetooth-speaker/400/300', isOnSale: true },
-  { productName: 'Fitness Band', price: 39.99, imageUrl: 'https://picsum.photos/seed/fitness-band/400/300', isOnSale: false },
-  { productName: 'Leather Wallet', price: 14.99, imageUrl: 'https://picsum.photos/seed/leather-wallet/400/300', isOnSale: false },
-  { productName: 'Water Bottle', price: 9.99, imageUrl: 'https://picsum.photos/seed/water-bottle/400/300', isOnSale: true },
-  { productName: 'Cap', price: 8.99, imageUrl: 'https://picsum.photos/seed/cap-hat/400/300', isOnSale: false },
-  { productName: 'Wireless Mouse', price: 18.99, imageUrl: 'https://picsum.photos/seed/wireless-mouse/400/300', isOnSale: false },
-];
-
-export default function HomeScreen() {
-  const theme = useContext(ThemeContext);
-  const { addToCart, totalItems } = useCart();
-  const [products, setProducts] = useState(initialProducts.map(p => ({ ...p, isFav: false })));
-  const [query, setQuery] = useState('');
-  const [refreshing, setRefreshing] = useState(false);
-  const [bannerIndex, setBannerIndex] = useState(0);
-  const flatListRef = useRef(null);
-  const bannerRef = useRef(null);
-const navigation = useNavigation();
-  // Auto-advance banner every 3s
   useEffect(() => {
-    const id = setInterval(() => {
-      setBannerIndex(i => {
-        const next = (i + 1) % TOP_BANNERS.length;
-        // scroll FlatList
-        if (bannerRef.current) {
-          bannerRef.current.scrollToOffset({ offset: next * SCREEN_WIDTH, animated: true });
-        }
-        return next;
-      });
-    }, 3000);
+    const id = setInterval(() => setIndex((i) => (i + 1) % BANNERS.length), 3000);
     return () => clearInterval(id);
   }, []);
 
-  const onAdd = (product) => {
-    addToCart({ productName: product.productName, price: product.price, imageUrl: product.imageUrl, quantity: 1 });
-    // small visual feedback via alert is avoided; we could animate cart icon but kept simple
-  };
-
-  const onToggleFav = (name) => {
-    setProducts(prev => prev.map(p => p.productName === name ? { ...p, isFav: !p.isFav } : p));
-  };
-
-  const onRefresh = () => {
-    setRefreshing(true);
-    // fake refresh: shuffle
-    setTimeout(() => {
-      setProducts(prev => [...prev].sort(() => Math.random() - 0.5));
-      setRefreshing(false);
-    }, 700);
-  };
-
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return products;
-    return products.filter(p => p.productName.toLowerCase().includes(q));
-  }, [products, query]);
-
-  const renderProduct = ({ item, index }) => (
-   <ProductCard
-    productName={item.productName}
-    price={item.price}
-    imageUrl={item.imageUrl}
-    isOnSale={item.isOnSale}
-    isFav={item.isFav}
-    index={index}
-    onAddToCart={(name) => {
-      console.log(`Added ${name} to cart`);
-      addToCart({ productName: item.productName, price: item.price, imageUrl: item.imageUrl, quantity: 1 });
-    }}
-    onToggleFav={onToggleFav}
-    theme={theme}
-  />
-
-  );
+  useEffect(() => {
+    ref.current?.scrollTo({ x: index * width, animated: true });
+  }, [index, width]);
 
   return (
-    <SafeAreaView style={[styles.safe, { backgroundColor: theme.dark ? '#07102a' : '#F5F5F5' }]}>
-      {/* Top auto-moving banner */}
-    
-
-      {/* Search */}
-      {/* <View style={[styles.searchWrap, { backgroundColor: theme.dark ? '#0b1220' : '#fff' }]}>
-        <Ionicons name="search" size={18} color="#6B7280" style={{ marginHorizontal: 8 }} />
-        <TextInput
-          placeholder="Search products..."
-          placeholderTextColor={theme.dark ? '#9CA3AF' : '#6B7280'}
-          value={query}
-          onChangeText={setQuery}
-          style={[styles.searchInput, { color: theme.dark ? '#E5E7EB' : '#111' }]}
-        />
-        {query.length > 0 && (
-          <TouchableOpacity onPress={() => setQuery('')} style={{ padding: 8 }}>
-            <Ionicons name="close-circle" size={18} color="#6B7280" />
-          </TouchableOpacity>
-        )}
-      </View> */}
-
-      {/* Product Grid */}
-    <FlatList
-  ref={flatListRef}
-  data={filtered}
-  renderItem={renderProduct}
-  keyExtractor={(item) => item.productName}
-  numColumns={2}
-  ListHeaderComponent={
-    <View style={styles.bannerWrap}>
-      <FlatList
-        ref={bannerRef}
+    <View style={styles.banner}>
+      <ScrollView
+        ref={ref}
         horizontal
         pagingEnabled
         showsHorizontalScrollIndicator={false}
-        data={TOP_BANNERS}
-        keyExtractor={(it) => it.id}
-        renderItem={({ item }) => (
-          <Image source={{ uri: item.uri }} style={styles.bannerImage} />
-        )}
-      />
+        onMomentumScrollEnd={(event) => setIndex(Math.round(event.nativeEvent.contentOffset.x / width))}
+      >
+        {BANNERS.map((banner) => (
+          <Image key={banner.id} source={{ uri: banner.uri }} style={{ width, height: 180 }} resizeMode="cover" />
+        ))}
+      </ScrollView>
       <View style={styles.dots}>
-        {TOP_BANNERS.map((_, i) => (
-          <View key={i} style={[styles.dot, bannerIndex === i && styles.dotActive]} />
+        {BANNERS.map((banner, i) => (
+          <View key={banner.id} style={[styles.dot, i === index && styles.dotActive]} />
         ))}
       </View>
     </View>
-  }
-  contentContainerStyle={{ paddingBottom: 120, paddingHorizontal: 4, paddingTop: 8 }}
-  refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
-/>
+  );
+}
 
-    
+function Chips({ options, value, onChange, c }) {
+  return (
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.chips}>
+      {options.map(({ id, label }) => {
+        const active = id === value;
+        return (
+          <TouchableOpacity
+            key={id}
+            accessibilityRole="button"
+            accessibilityState={{ selected: active }}
+            onPress={() => onChange(id)}
+            style={[styles.chip, { backgroundColor: active ? '#007AFF' : c.panel, borderColor: active ? '#007AFF' : c.line }]}
+          >
+            <Text style={{ color: active ? '#fff' : c.text, fontSize: 13, fontWeight: '600' }}>{label}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </ScrollView>
+  );
+}
 
-    
-   
-  
+export default function HomeScreen() {
+  const theme = useContext(ThemeContext);
+  const c = colors(theme.dark);
+  const { width } = useWindowDimensions();
+  const navigation = useNavigation();
+  const { addToCart, totalItems } = useCart();
+  const [favourites, setFavourites] = useStoredState('favourites', []);
+  const [query, setQuery] = useState('');
+  const [category, setCategory] = useState('All');
+  const [sort, setSort] = useState('default');
+  const [onlyFavourites, setOnlyFavourites] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
 
-  {/* Floating Cart Button */}
-    <TouchableOpacity
-  style={[styles.floatingCart, { backgroundColor: theme.dark ? '#0ea5a4' : '#111827' }]}
-  onPress={() => navigation.navigate('Cart')}
->
-  <Ionicons name="cart" size={20} color="#fff" />
-  <View style={styles.cartCount}>
-    <Text style={styles.cartCountText}>{totalItems}</Text>
-  </View>
-</TouchableOpacity>
+  const products = useMemo(
+    () => visibleProducts(PRODUCTS, { query, category, sort, favourites, onlyFavourites }),
+    [query, category, sort, favourites, onlyFavourites],
+  );
 
+  const toggleFavourite = useCallback(
+    (name) => setFavourites((list) => (list.includes(name) ? list.filter((item) => item !== name) : [...list, name])),
+    [setFavourites],
+  );
 
+  // Pulling down clears the search and filters
+  const onRefresh = () => {
+    setRefreshing(true);
+    setQuery('');
+    setCategory('All');
+    setSort('default');
+    setTimeout(() => setRefreshing(false), 400);
+  };
 
+  const tabs = [
+    { icon: 'home', label: 'Home', active: !onlyFavourites, onPress: () => setOnlyFavourites(false) },
+    { icon: 'heart', label: `Favourites (${favourites.length})`, active: onlyFavourites, onPress: () => setOnlyFavourites(true) },
+    { icon: 'cart', label: `Cart (${totalItems})`, active: false, onPress: () => navigation.navigate('Cart') },
+  ];
 
-        {/* Absolute footer nav */}
-      <View style={[styles.footer, { backgroundColor: theme.dark ? '#020617' : '#fff', borderTopColor: theme.dark ? '#0f172a' : '#eee' }]}>
-        <TouchableOpacity style={styles.fItem}>
-          <Ionicons name="home" size={22} color={theme.dark ? '#fff' : '#111'} />
-          <Text style={[styles.fLabel, { color: theme.dark ? '#fff' : '#111' }]}>Home</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.fItem}>
-          <Ionicons name="grid" size={22} color={theme.dark ? '#9CA3AF' : '#6B7280'} />
-          <Text style={[styles.fLabel, { color: theme.dark ? '#9CA3AF' : '#6B7280' }]}>Categories</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.fItem}>
-          <Ionicons name="receipt" size={22} color={theme.dark ? '#9CA3AF' : '#6B7280'} />
-          <Text style={[styles.fLabel, { color: theme.dark ? '#9CA3AF' : '#6B7280' }]}>Orders</Text>
-        </TouchableOpacity>
-        <TouchableOpacity style={styles.fItem}>
-          <Ionicons name="person" size={22} color={theme.dark ? '#9CA3AF' : '#6B7280'} />
-          <Text style={[styles.fLabel, { color: theme.dark ? '#9CA3AF' : '#6B7280' }]}>Profile</Text>
-        </TouchableOpacity>
+  return (
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.page, { backgroundColor: c.page }]}>
+      <View style={[styles.search, { backgroundColor: c.panel, borderColor: c.line }]}>
+        <Ionicons name="search" size={18} color={c.muted} />
+        <TextInput
+          accessibilityLabel="Search products"
+          placeholder="Search products"
+          placeholderTextColor={c.muted}
+          value={query}
+          onChangeText={setQuery}
+          style={[styles.searchInput, { color: c.text }]}
+        />
+        {query !== '' && (
+          <TouchableOpacity accessibilityLabel="Clear search" onPress={() => setQuery('')}>
+            <Ionicons name="close-circle" size={18} color={c.muted} />
+          </TouchableOpacity>
+        )}
       </View>
 
+      <FlatList
+        data={products}
+        numColumns={2}
+        keyExtractor={(item) => item.productName}
+        keyboardShouldPersistTaps="handled"
+        contentContainerStyle={styles.list}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} />}
+        ListHeaderComponent={
+          <View>
+            {!onlyFavourites && !query && <Banner width={width} />}
+            <Chips options={CATEGORIES.map((id) => ({ id, label: id }))} value={category} onChange={setCategory} c={c} />
+            <Chips options={SORTS} value={sort} onChange={setSort} c={c} />
+          </View>
+        }
+        ListEmptyComponent={
+          <Text style={[styles.empty, { color: c.muted }]}>
+            {onlyFavourites && !favourites.length ? 'Tap the heart on a product to keep it here.' : 'No products match.'}
+          </Text>
+        }
+        renderItem={({ item, index }) => (
+          <ProductCard
+            {...item}
+            index={index}
+            theme={theme}
+            isFav={favourites.includes(item.productName)}
+            onToggleFav={toggleFavourite}
+            onAddToCart={() => addToCart({ productName: item.productName, price: item.price, imageUrl: item.imageUrl, quantity: 1 })}
+          />
+        )}
+      />
+
+      <View style={[styles.footer, { backgroundColor: c.panel, borderTopColor: c.line }]}>
+        {tabs.map((tab) => (
+          <TouchableOpacity key={tab.icon} accessibilityRole="button" style={styles.tab} onPress={tab.onPress}>
+            <Ionicons name={tab.icon} size={22} color={tab.active ? '#007AFF' : c.muted} />
+            <Text style={[styles.tabLabel, { color: tab.active ? '#007AFF' : c.muted }]}>{tab.label}</Text>
+          </TouchableOpacity>
+        ))}
+      </View>
     </SafeAreaView>
   );
 }
 
 const styles = StyleSheet.create({
-  safe: { flex: 1 },
- bannerWrap: {
-   
-    flexDirection: 'column',
-    alignItems: 'center',
-  },
-  bannerImage: {
-    width: SCREEN_WIDTH,
-    height: 200,
-    resizeMode: 'cover',
-  },
-  dots: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginTop: 10, 
-  },
-  dot: {
-    width: 8,
-    height: 8,
-    borderRadius: 4,
-    backgroundColor: '#ccc',
-    marginHorizontal: 4,
-  },
-  dotActive: {
-    backgroundColor: '#000',
-  },
-  searchInput: { flex: 1, height: '100%', fontSize: 14 },
-  floatingCart: {
-    position: 'absolute',
-    right: 20,
-    bottom: 72,
-    height: 56,
-    width: 56,
-    borderRadius: 28,
-    alignItems: 'center',
-    justifyContent: 'center',
-    elevation: 8,
-  },
-  cartCount: {
-    position: 'absolute',
-    right: -8,
-    top: -8,
-    backgroundColor: '#FF3B30',
-    borderRadius: 10,
-    minWidth: 20,
-    minHeight: 20,
-    paddingHorizontal: 5,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  cartCountText: { color: '#fff', fontWeight: '700' },
-
-  footer: {
-    position: 'absolute',
-    left: 0,
-    right: 0,
-    bottom: 0,
-    height: 64,
-    borderTopWidth: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-around',
-    paddingBottom: 6,
-  },
-  fItem: { alignItems: 'center', justifyContent: 'center' },
-  fLabel: { fontSize: 11, marginTop: 4 },
+  page: { flex: 1 },
+  search: { flexDirection: 'row', alignItems: 'center', margin: 12, paddingHorizontal: 12, height: 44, borderWidth: 1, borderRadius: 10 },
+  searchInput: { flex: 1, height: '100%', marginHorizontal: 8, fontSize: 15 },
+  banner: { alignItems: 'center', marginBottom: 6 },
+  dots: { flexDirection: 'row', marginTop: 10 },
+  dot: { width: 8, height: 8, borderRadius: 4, marginHorizontal: 4, backgroundColor: '#9CA3AF' },
+  dotActive: { backgroundColor: '#007AFF' },
+  chips: { paddingHorizontal: 8, paddingVertical: 6 },
+  chip: { paddingHorizontal: 14, paddingVertical: 7, marginHorizontal: 4, borderRadius: 18, borderWidth: 1 },
+  list: { paddingBottom: 24 },
+  empty: { textAlign: 'center', marginTop: 40, fontSize: 15 },
+  footer: { flexDirection: 'row', borderTopWidth: 1, paddingVertical: 8 },
+  tab: { flex: 1, alignItems: 'center' },
+  tabLabel: { fontSize: 11, marginTop: 3 },
 });

@@ -1,4 +1,4 @@
-import React, { createContext, useState, useMemo } from 'react';
+import React, { useMemo } from 'react';
 import { StatusBar, useColorScheme } from 'react-native';
 import { NavigationContainer, DefaultTheme, DarkTheme } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -7,17 +7,19 @@ import HomeScreen from './components/HomeScreen';
 import CartScreen from './components/CartScreen';
 import CartHeaderRight from './components/CartHeaderRight';
 import { CartProvider } from './components/CartContext';
+import { ThemeContext } from './components/ThemeContext';
+import { useStoredState } from './components/useStoredState';
 
-
-
-export const ThemeContext = createContext({ dark: false, toggle: () => { }, });
 const Stack = createNativeStackNavigator();
 
 export default function App() {
     const sysScheme = useColorScheme();
 
-    const [dark, setDark] = useState(sysScheme === 'dark');
-    const themeValue = useMemo(() => ({ dark, toggle: () => setDark(v => !v), }), [dark]);
+    // Follow the phone until the user picks a theme
+    const [choice, setChoice] = useStoredState('theme', null);
+    const dark = (choice ?? sysScheme) === 'dark';
+    const themeValue = useMemo(() => ({ dark, toggle: () => setChoice(dark ? 'light' : 'dark') }), [dark, setChoice]);
+
     return (
         
             <SafeAreaProvider>

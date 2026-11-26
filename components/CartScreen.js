@@ -3,7 +3,7 @@ import React, { useContext } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import { useCart } from './CartContext';
 import { Ionicons } from '@expo/vector-icons';
-import { ThemeContext } from '../App';
+import { ThemeContext } from './ThemeContext';
 
 export default function CartScreen() {
   const { cart, removeFromCart, updateQuantity, total, clearCart } = useCart();

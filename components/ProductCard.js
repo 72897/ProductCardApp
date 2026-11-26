@@ -6,12 +6,9 @@ import {
   Image,
   TouchableOpacity,
   StyleSheet,
-  Dimensions,
   Animated,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-
-const { width: screenWidth } = Dimensions.get('window');
 
 export default function ProductCard({
   // assignment-required props
@@ -67,7 +64,7 @@ export default function ProductCard({
                 <Text style={styles.saleText}>SALE</Text>
               </View>
             )}
-            <TouchableOpacity style={styles.favBtn} onPress={() => onToggleFav(productName)}>
+            <TouchableOpacity accessibilityLabel={`${isFav ? 'Remove' : 'Add'} ${productName} ${isFav ? 'from' : 'to'} favourites`} style={styles.favBtn} onPress={() => onToggleFav(productName)}>
               <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={18} color={isFav ? '#FF3B30' : '#fff'} />
             </TouchableOpacity>
           </View>

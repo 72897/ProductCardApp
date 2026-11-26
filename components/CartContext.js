@@ -1,5 +1,6 @@
 
-import React, { createContext, useContext, useState } from 'react';
+import React, { createContext, useContext } from 'react';
+import { useStoredState } from './useStoredState';
 
 const CartContext = createContext();
 
@@ -12,7 +13,7 @@ export const useCart = () => {
 };
 
 export const CartProvider = ({ children }) => {
-  const [cart, setCart] = useState([]);
+  const [cart, setCart] = useStoredState('cart', []);
 
   const addToCart = (item) => {
     setCart(prev => {
