@@ -2,11 +2,22 @@
 
 A React Native application showcasing a dynamic product catalog with interactive features like adding items to the cart, toggling favorites, and a responsive UI that adapts to light and dark themes.
 
+## The problem it solves
+
+This is a mobile practice project. It works on things that annoy people in shop apps: long lists with no search, a cart that forgets and a white screen at night.
+
+**What users run into**
+
+- Finding one product means scrolling through all of them
+- Cart and favourites are empty after closing the app
+- The app ignores the dark mode of the phone
+
 ## Features
 
 - **Product Catalog**: Display products with images, names, prices, and sale badges.
-- **Interactive Cart**: Add products to the cart and view them on a separate screen.
-- **Favorites**: Toggle favorite status for products.
+- **Search and sorting**: Find products by name, category, sale or price.
+- **Cart**: Quantities and total, kept after the app is closed.
+- **Favorites**: Save products and show only those.
 - **Responsive UI**: Adapts to light and dark themes based on system preferences.
 - **Animations**: Smooth animations for product cards and interactions.
 
@@ -22,8 +33,7 @@ A React Native application showcasing a dynamic product catalog with interactive
 
 ### Prerequisites
 
-- Node.js (version 14 or higher)
-- Expo CLI (`npm install -g expo-cli`)
+- Node.js 22 or newer
 - Git
 
 ### Clone the Repository
