@@ -24,3 +24,12 @@ test('delivery takes two days and skips Sundays', () => {
   assert.equal(day(9), 12); // Friday to Monday
   assert.equal(day(10), 13); // Saturday to Tuesday
 });
+
+test('orders are kept with the newest first, and an empty cart is no order', () => {
+  const now = new Date('2026-01-05T10:00:00Z');
+  const orders = rules.addOrder([{ id: 'old' }], [item('Cap', 100, 2)], now);
+  assert.equal(orders.length, 2);
+  assert.deepEqual(orders[0].names, ['2 x Cap']);
+  assert.equal(orders[0].total, 200);
+  assert.equal(rules.addOrder(orders, [], now), orders);
+});

@@ -5,6 +5,7 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import HomeScreen from './components/HomeScreen';
 import CartScreen from './components/CartScreen';
+import OrdersScreen from './components/OrdersScreen';
 import CartHeaderRight from './components/CartHeaderRight';
 import { CartProvider } from './components/CartContext';
 import { ThemeContext } from './components/ThemeContext';
@@ -30,6 +31,7 @@ export default function App() {
                             <Stack.Navigator initialRouteName="Home" screenOptions={{ headerStyle: { backgroundColor: dark ? '#0F172A' : '#FFFFFF', elevation: 2 }, headerTintColor: dark ? '#fff' : '#111', headerTitleStyle: { fontWeight: '700' }, }} >
                                 <Stack.Screen name="Home" component={HomeScreen} options={{ title: 'My Store', headerRight: () => <CartHeaderRight />, }} />
                                 <Stack.Screen name="Cart" component={CartScreen} options={{ title: 'Your Cart' }} />
+                                <Stack.Screen name="Orders" component={OrdersScreen} options={{ title: 'My Orders' }} />
                             </Stack.Navigator>
                         </NavigationContainer>
                     </ThemeContext.Provider>

@@ -6,8 +6,8 @@ import { deliveryDay } from './cart.mjs';
 import { Ionicons } from '@expo/vector-icons';
 import { ThemeContext } from './ThemeContext';
 
-export default function CartScreen() {
-  const { cart, removeFromCart, updateQuantity, totals, clearCart } = useCart();
+export default function CartScreen({ navigation }) {
+  const { cart, removeFromCart, updateQuantity, totals, placeOrder } = useCart();
   const theme = useContext(ThemeContext);
 
   const renderCartItem = ({ item }) => (
@@ -39,6 +39,11 @@ export default function CartScreen() {
         keyExtractor={(item, i) => item.productName + i}
         renderItem={renderCartItem}
         ListEmptyComponent={<Text style={[styles.emptyCart, { color: theme.dark ? '#9CA3AF' : '#666' }]}>Your cart is empty</Text>}
+        ListFooterComponent={
+          <TouchableOpacity accessibilityRole="button" onPress={() => navigation.navigate('Orders')}>
+            <Text style={[styles.emptyCart, { color: theme.dark ? '#7DD3FC' : '#007AFF' }]}>My orders</Text>
+          </TouchableOpacity>
+        }
         contentContainerStyle={styles.list}
       />
       {cart.length > 0 && (
@@ -52,7 +57,7 @@ export default function CartScreen() {
             </Text>
             <Text style={{ color: theme.dark ? '#9CA3AF' : '#666' }}>Arrives {deliveryDay().toDateString()}</Text>
           </View>
-          <TouchableOpacity style={styles.checkoutButton} onPress={() => { clearCart(); alert('Demo checkout successful'); }}>
+          <TouchableOpacity style={styles.checkoutButton} onPress={() => { placeOrder(); navigation.navigate('Orders'); }}>
             <Text style={styles.checkoutText}>Checkout</Text>
           </TouchableOpacity>
         </View>

@@ -42,3 +42,10 @@ export function deliveryDay(from = new Date()) {
   }
   return day;
 }
+
+export function addOrder(orders, cart, now = new Date()) {
+  if (cart.length === 0) return orders;
+  const { items, total } = cartTotals(cart);
+  const order = { id: `${now.getTime()}`, date: now.toISOString(), items, total, names: cart.map((item) => `${item.quantity} x ${item.productName}`) };
+  return [order, ...orders].slice(0, 50);
+}
