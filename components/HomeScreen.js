@@ -25,24 +25,24 @@ import { useNavigation } from '@react-navigation/native';
 const { width: SCREEN_WIDTH } = Dimensions.get('window');
 
 const TOP_BANNERS = [
-  { id: 'b1', uri: 'https://source.unsplash.com/400x300/?running%20shoes' },
-  { id: 'b2', uri: 'https://source.unsplash.com/400x300/?wireless%20headphones' },
-  { id: 'b3', uri: 'https://source.unsplash.com/400x300/?smart%20watch' },
+  { id: 'b1', uri: 'https://picsum.photos/seed/running-shoes/400/300' },
+  { id: 'b2', uri: 'https://picsum.photos/seed/wireless-headphones/400/300' },
+  { id: 'b3', uri: 'https://picsum.photos/seed/smart-watch/400/300' },
 ];
 
 const initialProducts = [
-  { productName: 'Wireless Headphones', price: 19.99, imageUrl: 'https://source.unsplash.com/400x300/?wireless%20headphones', isOnSale: true },
-  { productName: 'Smart Watch', price: 99.99, imageUrl: 'https://source.unsplash.com/400x300/?smart%20watch', isOnSale: false },
-  { productName: 'Blue T-Shirt', price: 24.99, imageUrl: 'https://source.unsplash.com/400x300/?blue%20t-shirt', isOnSale: true },
-  { productName: 'Running Shoes', price: 79.99, imageUrl: 'https://source.unsplash.com/400x300/?running%20shoes', isOnSale: false },
-  { productName: 'Sunglasses', price: 12.99, imageUrl: 'https://source.unsplash.com/400x300/?sunglasses', isOnSale: false },
-  { productName: 'Backpack', price: 45.99, imageUrl: 'https://source.unsplash.com/400x300/?backpack', isOnSale: true },
-  { productName: 'Bluetooth Speaker', price: 29.99, imageUrl: 'https://source.unsplash.com/400x300/?bluetooth%20speaker', isOnSale: true },
-  { productName: 'Fitness Band', price: 39.99, imageUrl: 'https://source.unsplash.com/400x300/?fitness%20band', isOnSale: false },
-  { productName: 'Leather Wallet', price: 14.99, imageUrl: 'https://source.unsplash.com/400x300/?leather%20wallet', isOnSale: false },
-  { productName: 'Water Bottle', price: 9.99, imageUrl: 'https://source.unsplash.com/400x300/?water%20bottle', isOnSale: true },
-  { productName: 'Cap', price: 8.99, imageUrl: 'https://source.unsplash.com/400x300/?cap%20hat', isOnSale: false },
-  { productName: 'Wireless Mouse', price: 18.99, imageUrl: 'https://source.unsplash.com/400x300/?wireless%20mouse', isOnSale: false },
+  { productName: 'Wireless Headphones', price: 19.99, imageUrl: 'https://picsum.photos/seed/wireless-headphones/400/300', isOnSale: true },
+  { productName: 'Smart Watch', price: 99.99, imageUrl: 'https://picsum.photos/seed/smart-watch/400/300', isOnSale: false },
+  { productName: 'Blue T-Shirt', price: 24.99, imageUrl: 'https://picsum.photos/seed/blue-t-shirt/400/300', isOnSale: true },
+  { productName: 'Running Shoes', price: 79.99, imageUrl: 'https://picsum.photos/seed/running-shoes/400/300', isOnSale: false },
+  { productName: 'Sunglasses', price: 12.99, imageUrl: 'https://picsum.photos/seed/sunglasses/400/300', isOnSale: false },
+  { productName: 'Backpack', price: 45.99, imageUrl: 'https://picsum.photos/seed/backpack/400/300', isOnSale: true },
+  { productName: 'Bluetooth Speaker', price: 29.99, imageUrl: 'https://picsum.photos/seed/bluetooth-speaker/400/300', isOnSale: true },
+  { productName: 'Fitness Band', price: 39.99, imageUrl: 'https://picsum.photos/seed/fitness-band/400/300', isOnSale: false },
+  { productName: 'Leather Wallet', price: 14.99, imageUrl: 'https://picsum.photos/seed/leather-wallet/400/300', isOnSale: false },
+  { productName: 'Water Bottle', price: 9.99, imageUrl: 'https://picsum.photos/seed/water-bottle/400/300', isOnSale: true },
+  { productName: 'Cap', price: 8.99, imageUrl: 'https://picsum.photos/seed/cap-hat/400/300', isOnSale: false },
+  { productName: 'Wireless Mouse', price: 18.99, imageUrl: 'https://picsum.photos/seed/wireless-mouse/400/300', isOnSale: false },
 ];
 
 export default function HomeScreen() {
@@ -100,6 +100,7 @@ const navigation = useNavigation();
     price={item.price}
     imageUrl={item.imageUrl}
     isOnSale={item.isOnSale}
+    isFav={item.isFav}
     index={index}
     onAddToCart={(name) => {
       console.log(`Added ${name} to cart`);

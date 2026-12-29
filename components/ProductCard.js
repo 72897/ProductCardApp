@@ -19,6 +19,7 @@ export default function ProductCard({
   price,
   imageUrl,
   isOnSale = false,
+  isFav = false,
   // callback (assignment asks for onAddToCart)
   onAddToCart = (name) => console.log(`Added ${name} to cart`),
   // optional props used by your app (keeps compatibility)
@@ -67,7 +68,7 @@ export default function ProductCard({
               </View>
             )}
             <TouchableOpacity style={styles.favBtn} onPress={() => onToggleFav(productName)}>
-              <Ionicons name={'heart-outline'} size={18} color={'#fff'} />
+              <Ionicons name={isFav ? 'heart' : 'heart-outline'} size={18} color={isFav ? '#FF3B30' : '#fff'} />
             </TouchableOpacity>
           </View>
 
